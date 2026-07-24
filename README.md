@@ -31,7 +31,7 @@ Each cell follows a consistent loop: **reconstruct the Book 2 attack → apply t
 
 ## Disclaimer
 
-This repository is intended for **educational and defensive-research purposes only**. It demonstrates real, executed defenses against the adversarial attacks documented in Book 2, including cases where a defense only partially worked or weakened under an adaptive attacker — that result is reported honestly rather than omitted. The techniques here are applied **only** to the author's own models on publicly available benchmark datasets. Results, accuracy metrics, and defense effectiveness vary with runtime environment, library versions, hardware, and training budget. Quantum circuit simulations run entirely on classical hardware using software simulators (PennyLane `default.qubit` / `lightning.qubit`) — no physical quantum hardware is used. This work reflects the views of the author and not those of California Polytechnic State University, San Luis Obispo, or any affiliated institution.
+This repository is intended for **educational and defensive-research purposes only**. It demonstrates real, executed defenses against the adversarial attacks documented in Book 2, including cases where a defense only partially worked or weakened under an adaptive attacker — that result is reported honestly rather than omitted. The techniques here are applied **only** to the author's own models on publicly available benchmark datasets. Results, accuracy metrics, and defense effectiveness vary with runtime environment, library versions, hardware, and training budget. Quantum circuit simulations run entirely on classical hardware using software simulators (PennyLane `default.qubit` / `lightning.qubit`) — no physical quantum hardware is used.
 
 ---
 
