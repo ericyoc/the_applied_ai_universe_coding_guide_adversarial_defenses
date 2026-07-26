@@ -58,6 +58,39 @@ A **Gold Standard** label does not mean the evaluated model is invulnerable. For
 
 ---
 
+
+## Why Weak and Failed Defenses Matter
+
+Weak defenses are not included as filler, shortcuts, or substitutes for stronger methods. They are included because understanding **why a plausible defense fails** is one of the most important lessons in adversarial machine learning.
+
+A defense may appear effective when tested only against the original attack, yet collapse once the attacker knows how the defense works. Reporting only successful defenses would hide this distinction and could encourage readers to deploy controls that create false confidence.
+
+The weak-defense experiments serve five specific purposes:
+
+1. **They expose false security signals.** A higher score against a fixed attack does not necessarily mean the defended system is robust.
+2. **They demonstrate adaptive bypasses.** Thresholds, detectors, rejection rules, and preprocessing steps can often be incorporated into the attacker's optimization strategy.
+3. **They establish comparative baselines.** Readers can see why a stronger defense is needed and what improvement it must provide.
+4. **They teach evaluation discipline.** A negative result shows why defenses must be tested against attacks designed specifically for the defended model.
+5. **They support honest and reproducible research.** Retaining failures prevents selective reporting and makes the notebooks more useful for education, peer review, and future work.
+
+A **DEMONSTRABLY WEAK** label therefore means:
+
+> This defense is realistic enough to be tempting, but the notebook shows the conditions under which an informed attacker can bypass it.
+
+That is a valuable result, not a dead end. It helps readers avoid repeating known mistakes and provides a concrete starting point for designing stronger defenses. In several experiments, the weak defense initially improves the reported metric before an adaptive attack reveals that the apparent protection is incomplete. This progression is exactly why the Book 3 notebooks report the original and adaptive outcomes together.
+
+Readers should interpret these experiments as **diagnostic case studies**:
+
+- the defense is implemented;
+- its initial benefit is measured;
+- its assumptions are identified;
+- the attacker is adapted to those assumptions; and
+- the remaining weakness is documented.
+
+The goal is not to discourage readers. It is to show that robust security engineering advances by learning from both successful controls and well-characterized failures.
+
+---
+
 ## Disclaimer
 
 This repository is intended solely for **education, reproducible defensive research, and authorized security evaluation**. The attacks and defenses are applied only to the author's own models and publicly available benchmark datasets.
@@ -337,17 +370,20 @@ Run the setup/engine cell near the top of each notebook once per Colab session. 
 
 ## Further Reading
 
-| Topic | Reference |
-|---|---|
-| Adversarial training | Madry et al., *Towards Deep Learning Models Resistant to Adversarial Attacks* |
-| Randomized smoothing | Cohen et al., *Certified Adversarial Robustness via Randomized Smoothing* |
-| Data poisoning and adversarial ML | Biggio and Roli, *Wild Patterns: Ten Years After the Rise of Adversarial Machine Learning* |
-| Adaptive evaluation | Carlini et al., *On Evaluating Adversarial Robustness* |
-| Differential privacy | Abadi et al., *Deep Learning with Differential Privacy* |
-| Fine-Pruning | Liu et al., *Fine-Pruning: Defending Against Backdooring Attacks on Deep Neural Networks* |
-| Quantum adversarial ML | Lu et al., *Quantum Adversarial Machine Learning* |
-| Quantum adversarial training | West et al., *Benchmarking Adversarially Robust Quantum Machine Learning at Scale* |
-| Cryptographic hashing | NIST FIPS 180-4, *Secure Hash Standard* |
+Each reference includes either a DOI link or, where no DOI is assigned, an authoritative publication or preprint URL.
+
+| Topic | Reference | DOI or Authoritative URL |
+|---|---|---|
+| Adversarial training | Madry, Makelov, Schmidt, Tsipras, and Vladu, *Towards Deep Learning Models Resistant to Adversarial Attacks*, ICLR 2018 | [OpenReview](https://openreview.net/forum?id=rJzIBfZAb) |
+| Randomized smoothing | Cohen, Rosenfeld, and Kolter, *Certified Adversarial Robustness via Randomized Smoothing*, ICML 2019 | [PMLR publication page](https://proceedings.mlr.press/v97/cohen19c.html) |
+| Data poisoning and adversarial ML | Biggio and Roli, *Wild Patterns: Ten Years After the Rise of Adversarial Machine Learning*, Pattern Recognition, 2018 | [https://doi.org/10.1016/j.patcog.2018.07.023](https://doi.org/10.1016/j.patcog.2018.07.023) |
+| Adaptive defense evaluation | Carlini, Athalye, Papernot, et al., *On Evaluating Adversarial Robustness*, 2019 | [arXiv:1902.06705](https://arxiv.org/abs/1902.06705) |
+| Differential privacy | Abadi, Chu, Goodfellow, et al., *Deep Learning with Differential Privacy*, ACM CCS 2016 | [https://doi.org/10.1145/2976749.2978318](https://doi.org/10.1145/2976749.2978318) |
+| Fine-Pruning | Liu, Dolan-Gavitt, and Garg, *Fine-Pruning: Defending Against Backdooring Attacks on Deep Neural Networks*, RAID 2018 | [https://doi.org/10.1007/978-3-030-00470-5_13](https://doi.org/10.1007/978-3-030-00470-5_13) |
+| Quantum adversarial ML | Lu, Duan, and Deng, *Quantum Adversarial Machine Learning*, Physical Review Research, 2020 | [https://doi.org/10.1103/PhysRevResearch.2.033212](https://doi.org/10.1103/PhysRevResearch.2.033212) |
+| Quantum adversarial training and benchmarking | West, Erfani, Leckie, Sevior, Hollenberg, and Usman, *Benchmarking Adversarially Robust Quantum Machine Learning at Scale*, Physical Review Research, 2023 | [https://doi.org/10.1103/PhysRevResearch.5.023186](https://doi.org/10.1103/PhysRevResearch.5.023186) |
+| Quantum adversarial ML survey | Razavi-Far, Meymani, Mahmoudinia, et al., *Quantum Adversarial Machine Learning: From Classical Adaptations to Quantum-Native Methods*, Artificial Intelligence Review, 2026 | [https://doi.org/10.1007/s10462-026-11578-7](https://doi.org/10.1007/s10462-026-11578-7) |
+| Cryptographic hashing | NIST, *FIPS 180-4: Secure Hash Standard* | [https://doi.org/10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4) |
 
 ---
 
