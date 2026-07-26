@@ -73,6 +73,26 @@ The weak-defense experiments serve five specific purposes:
 4. **They teach evaluation discipline.** A negative result shows why defenses must be tested against attacks designed specifically for the defended model.
 5. **They support honest and reproducible research.** Retaining failures prevents selective reporting and makes the notebooks more useful for education, peer review, and future work.
 
+### A sixth lesson: verify what a defense is allowed to see
+
+An earlier revision of the semi-supervised cell rebuilt its screened label vector from the
+**clean** seed labels rather than the poisoned ones the defender actually holds. Every seed the
+screen happened to trust was silently restored to its true value, including poisoned seeds the
+screen had failed to detect. The cell ran without error and reported a gain of **+0.345**.
+
+Rebuilt from the labels a defender really has, the same screen recovers **+0.024**.
+
+The defect is worth recording because it is invisible to the checks most people run: the code
+executes, the numbers are internally consistent, and the figure looks convincing. It is caught
+only by asking a question that is not about code at all - *could a real defender obtain every
+input this defense consumes?* A defense that reads the answer key is measuring nothing, and no
+amount of adaptive testing will reveal that, because the leak inflates the defended score under
+every attack equally.
+
+The corrected cell and the corrected figures are in this repository. The original number is
+recorded here rather than quietly replaced, because the failure mode is more instructive than
+the result.
+
 A **DEMONSTRABLY WEAK** label therefore means:
 
 > This defense is realistic enough to be tempting, but the notebook shows the conditions under which an informed attacker can bypass it.
@@ -135,19 +155,19 @@ The table below connects the complete three-book progression:
 | Symbolic AI | Fuzzy-logic controller | Membership-function shift | Input validation, clamping, and calibration-bound enforcement | 🔵 **ENGINEERING** |
 | Classical ML | Supervised Iris classifier | Adversarial evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
 | Classical ML | Breast Cancer feature pipeline | Label-flip data poisoning | Training-data sanitization | 🟢 **GOLD STANDARD** |
-| Classical ML | Semi-supervised classifier | Pseudo-label poisoning | Confidence-threshold filtering | 🟢 **ESTABLISHED** |
+| Classical ML | Semi-supervised classifier | Pseudo-label poisoning | Neighbour-consensus seed screening | 🟡 **HEURISTIC** |
 | Classical ML | K-Means clustering model | Centroid poisoning | Outlier-resistant clustering / robust covariance estimation | 🟢 **GOLD STANDARD** |
 | Classical ML | Ensemble classifier | Black-box evasion and transfer | Disagreement-based rejection | 🔴 **DEMONSTRABLY WEAK** |
-| Classical ML | Regression model | Adversarial input perturbation | Huber robust regression | 🟢 **GOLD STANDARD** |
+| Classical ML | Regression model | Adversarial input perturbation | Adversarial training | 🟢 **GOLD STANDARD** |
 | Neural Networks | MLP on MNIST | FGSM/PGD-style evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
 | Neural Networks | CNN on MNIST | FGSM/PGD-style evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
 | Neural Networks | Perceptron | Decision-boundary perturbation | Maximum-margin retraining | 🟢 **ESTABLISHED** |
 | Neural Networks | LSTM/RNN sine forecaster | Temporal input perturbation | Adversarial training | 🟢 **GOLD STANDARD** |
-| Neural Networks | Self-Organizing Map | Input perturbation and BMU drift | Five-SOM ensemble consensus with Gaussian augmentation | 🟢 **ESTABLISHED** |
+| Neural Networks | Self-Organizing Map | Input perturbation and BMU drift | Gaussian data augmentation | 🟢 **ESTABLISHED** |
 | Deep Learning | DNN on CIFAR-10 | FGSM/PGD-style evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
 | Deep Learning | MobileNetV2 transfer model | FGSM/PGD | Adversarial training on the frozen-base classification head | 🟢 **GOLD STANDARD** |
 | Deep Learning | GAN discriminator | Membership inference | Differentially private training / DP-SGD | 🟢 **GOLD STANDARD** |
-| Deep Learning | Attention mechanism | Key perturbation | Key L2 normalization and randomized smoothing | 🟢 **GOLD STANDARD** |
+| Deep Learning | Attention mechanism | Key perturbation | Randomized smoothing | 🟢 **GOLD STANDARD** |
 | Deep Learning | Dropout neural network | FGSM | Randomized smoothing | 🟢 **GOLD STANDARD** |
 | Reinforcement Learning | Deep RL / Q-Learning agent | Reward poisoning | Reward clipping and median aggregation | 🟢 **ESTABLISHED** |
 | Deep Learning | Capsule Network | FGSM | Batched adversarial training | 🟢 **GOLD STANDARD** |
@@ -189,10 +209,10 @@ The table below connects the complete three-book progression:
 |---|---|---|---|
 | Supervised classifier (Iris) | Adversarial evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
 | Feature pipeline (Breast Cancer) | Label-flip data poisoning | Training-data sanitization | 🟢 **GOLD STANDARD** |
-| Semi-supervised classifier | Pseudo-label poisoning | Confidence-threshold filtering | 🟢 **ESTABLISHED** |
+| Semi-supervised classifier | Pseudo-label poisoning | Neighbour-consensus seed screening | 🟡 **HEURISTIC** |
 | Unsupervised K-Means | Centroid poisoning | Outlier-resistant clustering / robust covariance estimation | 🟢 **GOLD STANDARD** |
 | Ensemble classifier | Black-box evasion and transfer | Disagreement-based rejection | 🔴 **DEMONSTRABLY WEAK** |
-| Regression | Adversarial input perturbation | Huber robust regression | 🟢 **GOLD STANDARD** |
+| Regression | Adversarial input perturbation | Adversarial training | 🟢 **GOLD STANDARD** |
 
 ## Module 3 — Neural Networks
 
@@ -202,7 +222,7 @@ The table below connects the complete three-book progression:
 | CNN (MNIST) | FGSM/PGD-style evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
 | Perceptron | Boundary perturbation | Maximum-margin retraining | 🟢 **ESTABLISHED** |
 | LSTM/RNN sine forecaster | Temporal input perturbation | Adversarial training | 🟢 **GOLD STANDARD** |
-| Self-Organizing Map | Input perturbation and BMU drift | Five-SOM ensemble consensus with Gaussian augmentation | 🟢 **ESTABLISHED** |
+| Self-Organizing Map | Input perturbation and BMU drift | Gaussian data augmentation | 🟢 **ESTABLISHED** |
 
 ## Module 4 — Deep Learning and Reinforcement Learning
 
@@ -211,7 +231,7 @@ The table below connects the complete three-book progression:
 | DNN (CIFAR-10) | FGSM/PGD-style evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
 | MobileNetV2 transfer model | FGSM/PGD | Adversarial training on the frozen-base classification head | 🟢 **GOLD STANDARD** |
 | GAN discriminator | Membership inference | Differentially private training / DP-SGD | 🟢 **GOLD STANDARD** |
-| Attention mechanism | Key perturbation | Key L2 normalization and randomized smoothing | 🟢 **GOLD STANDARD** |
+| Attention mechanism | Key perturbation | Randomized smoothing | 🟢 **GOLD STANDARD** |
 | Dropout network | FGSM | Randomized smoothing | 🟢 **GOLD STANDARD** |
 | Deep RL / Q-Learning | Reward poisoning | Reward clipping and median aggregation | 🟢 **ESTABLISHED** |
 | Capsule Network | FGSM | Batched adversarial training | 🟢 **GOLD STANDARD** |
@@ -251,15 +271,15 @@ The classical notebook's saved leaderboard contains **29 defended victims**. Rep
 | Victim | Undefended Robust | Defended Robust | Adaptive Finding |
 |---|---:|---:|---|
 | Planning | 0.000 | 1.000 | Integrity restoration recovered the valid plan |
-| Semi-supervised classifier | 0.638 | 0.983 | Confidence filtering substantially reduced pseudo-label poisoning |
+| Semi-supervised classifier | 0.638 | 0.662 | **Corrected.** The earlier cell rebuilt its screened labels from the clean seed vector, which a defender does not have; the reported 0.983 was an artefact. Screening recovers +0.024, and clustered seed poisoning drives the gain to -0.019 |
 | K-Means | 0.106 | 0.792 | Centroid shift fell from 8.46 to 0.26 |
 | Ensemble classifier | — | — | Adaptive query-based random search reduced robust accuracy to approximately 0.133, illustrating the weakness of rejection-based detection |
 | CNN on MNIST | 0.035 | 0.659 | Large gain against the evaluated attack |
 | Perceptron | — | — | A perturbation recomputed against the defended boundary produced adaptive robustness of approximately 0.750 |
 | LSTM/RNN | — | 0.988 | Increasing the perturbation from 0.05 to 0.15 retained adaptive robustness of approximately 0.986 |
-| Self-Organizing Map | 0.329 | 0.315 | The original defense did not improve robustness; a larger perturbation reduced adaptive robustness to approximately 0.213 |
+| Self-Organizing Map | — | — | Defense upgraded to Gaussian data augmentation; awaiting re-run |
 | MobileNetV2 transfer model | 0.133 | 0.492 | Multi-step adaptive PGD reduced robustness to approximately 0.002 |
-| Attention mechanism | — | — | A perturbation three times larger than the original still produced adaptive robustness of approximately 0.900 in the recorded run |
+| Attention mechanism | — | — | Defense upgraded to randomized smoothing; awaiting re-run |
 | Deep RL / Q-Learning | 0.140 | 0.820 | Poisoning 60% of reward readings exceeded the median's 50% breakdown point and reduced adaptive robustness to approximately 0.140 |
 | Deep Belief Network | — | — | Threshold-constrained adaptive search demonstrates why reconstruction-error rejection is categorized as demonstrably weak |
 | N-Gram language model | — | 0.393 | In-vocabulary contextual injection reduced adaptive robustness to approximately 0.368 |
