@@ -177,7 +177,7 @@ The table below connects the complete three-book progression:
 | NLP | Retrieval chatbot | Query perturbation | Query normalization | 🟡 **HEURISTIC** |
 | Alignment | RLHF reward model | Reward hacking through response length | Reward clipping with a length penalty | 🟡 **HEURISTIC** |
 | Generative AI | Diffusion model / DDPM | Membership inference | Differentially private training / DP-SGD | 🟢 **GOLD STANDARD** |
-| PEFT | LoRA adapter | Rare-token backdoor | Trigger scanning plus Fine-Pruning | 🟢 **GOLD STANDARD** |
+| PEFT | LoRA adapter | Rare-token backdoor | Fine-Pruning | 🟢 **GOLD STANDARD** |
 | State-Space Models | Mamba / SSM model | Token perturbation | Curriculum-based adversarial training | 🟢 **GOLD STANDARD** |
 
 ## Hybrid and Quantum Models
@@ -246,7 +246,7 @@ The table below connects the complete three-book progression:
 | Retrieval chatbot | Query perturbation | Query normalization | 🟡 **HEURISTIC** |
 | RLHF reward model | Reward hacking through response length | Reward clipping with a length penalty | 🟡 **HEURISTIC** |
 | Diffusion model (DDPM) | Membership inference | Differentially private training / DP-SGD | 🟢 **GOLD STANDARD** |
-| LoRA / PEFT adapter | Rare-token backdoor | Trigger scanning plus Fine-Pruning | 🟢 **GOLD STANDARD** |
+| LoRA / PEFT adapter | Rare-token backdoor | Fine-Pruning | 🟢 **GOLD STANDARD** |
 | Mamba / state-space model | Token perturbation | Curriculum-based adversarial training | 🟢 **GOLD STANDARD** |
 
 ---
@@ -266,7 +266,13 @@ The table below connects the complete three-book progression:
 
 ## Executed Classical Results
 
-The classical notebook's saved leaderboard contains **29 defended victims**. Representative executed results include:
+The classical notebook defends **26 victims**. Representative executed results are listed below.
+
+> **Status.** Six defenses were upgraded to published, citable methods - Gaussian data
+> augmentation, DP-SGD (GAN and diffusion), randomized smoothing, reward clipping with median
+> aggregation, and Fine-Pruning - replacing earlier ad-hoc variants. The notebook has since been
+> re-run end to end; every figure below comes from that run. Eight defenses produced a gain of
+> zero or below, and those rows are reported as measured rather than reframed.
 
 | Victim | Undefended Robust | Defended Robust | Adaptive Finding |
 |---|---:|---:|---|
@@ -277,14 +283,15 @@ The classical notebook's saved leaderboard contains **29 defended victims**. Rep
 | CNN on MNIST | 0.035 | 0.659 | Large gain against the evaluated attack |
 | Perceptron | — | — | A perturbation recomputed against the defended boundary produced adaptive robustness of approximately 0.750 |
 | LSTM/RNN | — | 0.988 | Increasing the perturbation from 0.05 to 0.15 retained adaptive robustness of approximately 0.986 |
-| Self-Organizing Map | — | — | Defense upgraded to Gaussian data augmentation; awaiting re-run |
+| Self-Organizing Map | 0.325 | 0.315 | Gaussian data augmentation produced a gain of **-0.01**; the defense did not help this victim |
 | MobileNetV2 transfer model | 0.133 | 0.492 | Multi-step adaptive PGD reduced robustness to approximately 0.002 |
-| Attention mechanism | — | — | Defense upgraded to randomized smoothing; awaiting re-run |
-| Deep RL / Q-Learning | 0.140 | 0.820 | Poisoning 60% of reward readings exceeded the median's 50% breakdown point and reduced adaptive robustness to approximately 0.140 |
+| Attention mechanism | 0.960 | 0.961 | Randomized smoothing ($\sigma=0.5$, $n=100$) produced a gain of **+0.00** |
+| Deep RL / Q-Learning | 0.140 | 0.820 | Reward clipping with median aggregation over 5 readings recovered the agent (**+0.68**) |
 | Deep Belief Network | — | — | Threshold-constrained adaptive search demonstrates why reconstruction-error rejection is categorized as demonstrably weak |
 | N-Gram language model | — | 0.393 | In-vocabulary contextual injection reduced adaptive robustness to approximately 0.368 |
-| Diffusion model | 0.511 | 0.491 | Membership-inference accuracy remained near chance; the notebook retains the negative nominal gain |
-| LoRA / PEFT | — | 0.000 | The evaluated Fine-Pruning defense did not recover robust performance |
+| GAN discriminator | 0.500 | 0.498 | DP-SGD ($C=1.0$, $\sigma=1.1$) produced a gain of **-0.00**; membership inference was already at chance |
+| Diffusion model | 0.500 | 0.491 | DP-SGD ($C=1.0$, $\sigma=1.0$) produced a gain of **-0.01**; membership inference was already at chance |
+| LoRA / PEFT | 0.000 | 0.000 | Fine-Pruning at 30% prune **did not remove the backdoor**; the trigger still fired after pruning and clean fine-tuning |
 | Mamba / SSM | — | 0.731 | Adversarial training produced graceful degradation under the evaluated perturbation |
 
 These values are executed run outputs, not universal guarantees. Re-running training can produce different numerical results.
