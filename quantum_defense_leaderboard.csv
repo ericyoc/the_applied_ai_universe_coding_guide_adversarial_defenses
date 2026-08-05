@@ -1,0 +1,7 @@
+victim,attack,clean,robust,asr,Linf,L2,extra
+qaoa_defense,param-integrity check,0.6927670462089859,0.6927670462089859,0.0,,,cut held at 2.77/4.0 (was 2.00 undefended)
+vqc_defense,PGD adversarial training,0.8888888888888888,0.8611111111111112,0.02777777777777768,0.3000000000000001,0.42426406871192845,undefended robust was 0.833
+hybrid_qnn_defense,adversarial training,0.6,0.46,0.13999999999999996,0.30000000000000004,0.5993022122959739,undefended robust was 0.380
+vqe_defense,param-integrity check,0.9999591394612622,0.9999591394612622,0.0,,,"E held at -1.414 (exact -1.414), was -0.985 undefended"
+qsvm_defense,anomaly rejection,0.7,0.35,0.35,0.3795934589501209,0.4284061346126937,undefended robust was 0.050
+qgan_defense,param-integrity check,0.9904045319399339,0.9872250763077564,0.0,,,"gen mu held at 0.513 (target 0.5), was 0.532 undefended"
