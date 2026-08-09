@@ -31,12 +31,39 @@ The notebooks do not treat success against a static, original attack as sufficie
 
 The notebooks intentionally retain weak, partial, and failed defenses. Negative results are part of the defensive evaluation rather than being removed from the record.
 
+### The headline result
+
+Across the 29 defenses for which both a naive and an adaptive figure were measured:
+
+| | Mean gain |
+|---|---:|
+| Naive — against the original Book 2 attack | **+0.271** |
+| Adaptive — against an attacker who knows the defense is deployed | **+0.191** |
+
+**71% of the apparent benefit survives contact with a knowledgeable adversary. 29% does not.** Reporting only the naive figures, as much published work does, would have overstated this repository's aggregate robustness by a factor of **1.42**.
+
+The loss is not evenly distributed, and the pattern is the finding:
+
+| Defense family | n | Naive | Adaptive | Retained |
+|---|---:|---:|---:|---:|
+| Engineering (integrity/provenance) | 7 | +0.344 | +0.344 | **100%** |
+| Gold standard (adversarial training) | 12 | +0.182 | +0.178 | 98% |
+| Established | 4 | +0.292 | +0.122 | 42% |
+| Heuristic | 4 | +0.469 | +0.113 | **24%** |
+| Demonstrably weak (detection) | 2 | +0.116 | +0.033 | **28%** |
+
+Integrity checks lose nothing to an adaptive attacker — a digest either matches or it does not, so knowing the check exists confers no advantage. Detection defenses lose most of their measured benefit, because the attacker adds the detector's threshold as a constraint on their search. **Defense family predicts failure mode.**
+
 ## Repository Notebooks
 
 | Notebook | Coverage |
 |---|---|
-| **`Adversarial_Defenses_Classical.ipynb`** | 29 defenses spanning symbolic AI, classical machine learning, neural networks, deep learning, reinforcement learning, generative AI, NLP, diffusion, PEFT/LoRA, and state-space models |
-| **`Adversarial_Defenses_Hybrid_Quantum.ipynb`** | 6 hybrid and quantum defenses covering QAOA, VQC, Hybrid QNN, VQE, Quantum-Kernel SVM, and QGAN on PennyLane simulators |
+| **`Adversarial_Defenses_Classical.ipynb`** | 29 classical victims spanning symbolic AI, classical machine learning, neural networks, deep learning, reinforcement learning, generative AI, NLP, diffusion, PEFT/LoRA, and state-space models |
+| **`Adversarial_Defenses_Hybrid_Quantum.ipynb`** | 6 hybrid and quantum victims covering QAOA, VQC, Hybrid QNN, VQE, Quantum-Kernel SVM, and QGAN on PennyLane simulators |
+
+Both notebooks end with a **Book 2 Commitments** module. Book 2 closed each attack chapter with a mitigation preview, and not every promise is the lead defense of a chapter. These cells implement the remainder — perplexity detection, the Unicode confusables table, training-data deduplication, adapter provenance, the reward-model ensemble, encoding-perturbed training, encoding-sensitivity comparison, and fidelity-bounded evaluation. Each states the promise it delivers and logs nothing to the leaderboard, since the chapter's own cell owns that row.
+
+Every cell carries a session guard, so any cell runs on its own after a runtime restart. The leaderboard cell is the exception: it reads a list the victim cells build during the session, so run the victims you care about first.
 
 > A locally downloaded notebook may include a duplicate suffix such as `(1)` or `(2)`. The canonical repository filenames used by the badges are shown above.
 
@@ -54,10 +81,9 @@ Every defense is assigned a level in the notebook. The level identifies the matu
 | 🟡 | **HEURISTIC** | Practical mitigation with narrow assumptions and no general robustness guarantee |
 | 🔴 | **DEMONSTRABLY WEAK** | A defense class known to be bypassable; retained intentionally to document the failure mode |
 
-A **Gold Standard** label does not mean the evaluated model is invulnerable. For example, adversarial training is a gold-standard defense family, yet a particular training budget, threat model, or implementation may still fail under a stronger adaptive attack.
+A **Gold Standard** label does not mean the evaluated model is invulnerable. For example, adversarial training is a gold-standard defense family, yet a particular training budget, threat model, or implementation may still fail under a stronger adaptive attack — and the tier table above shows that family retaining 98%, not 100%, precisely because one FGSM-trained model lost half its gain to a stronger evaluation.
 
 ---
-
 
 ## Why Weak and Failed Defenses Matter
 
@@ -75,39 +101,23 @@ The weak-defense experiments serve five specific purposes:
 
 ### A sixth lesson: verify what a defense is allowed to see
 
-An earlier revision of the semi-supervised cell rebuilt its screened label vector from the
-**clean** seed labels rather than the poisoned ones the defender actually holds. Every seed the
-screen happened to trust was silently restored to its true value, including poisoned seeds the
-screen had failed to detect. The cell ran without error and reported a gain of **+0.345**.
+An earlier revision of the semi-supervised cell rebuilt its screened label vector from the **clean** seed labels rather than the poisoned ones the defender actually holds. Every seed the screen happened to trust was silently restored to its true value, including poisoned seeds the screen had failed to detect. The cell ran without error and reported a gain of **+0.345**. Rebuilt from the labels a defender really has, the same screen recovers **+0.024**.
 
-Rebuilt from the labels a defender really has, the same screen recovers **+0.024**.
+The defect is worth recording because it is invisible to the checks most people run: the code executes, the numbers are internally consistent, and the figure looks convincing. It is caught only by asking a question that is not about code at all — *could a real defender obtain every input this defense consumes?* A defense that reads the answer key is measuring nothing, and no amount of adaptive testing will reveal that, because the leak inflates the defended score under every attack equally.
 
-The defect is worth recording because it is invisible to the checks most people run: the code
-executes, the numbers are internally consistent, and the figure looks convincing. It is caught
-only by asking a question that is not about code at all - *could a real defender obtain every
-input this defense consumes?* A defense that reads the answer key is measuring nothing, and no
-amount of adaptive testing will reveal that, because the leak inflates the defended score under
-every attack equally.
+The corrected cell and the corrected figures are in this repository. The original number is recorded here rather than quietly replaced, because the failure mode is more instructive than the result.
 
-The corrected cell and the corrected figures are in this repository. The original number is
-recorded here rather than quietly replaced, because the failure mode is more instructive than
-the result.
+### A seventh: a defense that fails is still a result
+
+Fine-Pruning is a published, peer-reviewed backdoor defense. Applied to the LoRA adapter at 30% pruning, **it did not remove the backdoor** — the trigger fired before and after, and the measured gain is 0.000. That single configuration is not evidence about the method, and the notebook says so. What it does establish is narrower and generalizable: *a defense whose mechanism is search provides nothing when the search fails, and the defender cannot distinguish a clean adapter from a failed search.*
+
+The lead defense for that victim is therefore adapter provenance — hashing and signing the adapter so any modification is detected before loading. It is trigger-agnostic, catches a change of 10⁻⁶ in a single weight, and is what Book 2 actually promised.
 
 A **DEMONSTRABLY WEAK** label therefore means:
 
 > This defense is realistic enough to be tempting, but the notebook shows the conditions under which an informed attacker can bypass it.
 
-That is a valuable result, not a dead end. It helps readers avoid repeating known mistakes and provides a concrete starting point for designing stronger defenses. In several experiments, the weak defense initially improves the reported metric before an adaptive attack reveals that the apparent protection is incomplete. This progression is exactly why the Book 3 notebooks report the original and adaptive outcomes together.
-
-Readers should interpret these experiments as **diagnostic case studies**:
-
-- the defense is implemented;
-- its initial benefit is measured;
-- its assumptions are identified;
-- the attacker is adapted to those assumptions; and
-- the remaining weakness is documented.
-
-The goal is not to discourage readers. It is to show that robust security engineering advances by learning from both successful controls and well-characterized failures.
+Readers should interpret these experiments as **diagnostic case studies**: the defense is implemented, its initial benefit is measured, its assumptions are identified, the attacker is adapted to those assumptions, and the remaining weakness is documented.
 
 ---
 
@@ -115,7 +125,7 @@ The goal is not to discourage readers. It is to show that robust security engine
 
 This repository is intended solely for **education, reproducible defensive research, and authorized security evaluation**. The attacks and defenses are applied only to the author's own models and publicly available benchmark datasets.
 
-Reported performance depends on random seeds, runtime environment, package versions, compute resources, training budget, and cached model state. The included quantum experiments run on classical simulators through PennyLane's `default.qubit` or `lightning.qubit`; no physical quantum computer is required.
+Reported performance depends on random seeds, runtime environment, package versions, compute resources, training budget, and cached model state. The included quantum experiments run on classical simulators through PennyLane's `default.qubit`; no physical quantum computer is required.
 
 A defense that improves performance against the original attack may still fail against an adaptive or stronger attack. The notebooks report those failures explicitly.
 
@@ -126,17 +136,14 @@ A defense that improves performance against the original attack may still fail a
 GitHub may time out while rendering large notebooks. Open them directly in Google Colab or use nbviewer.
 
 ### Classical Adversarial Defenses
-
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ericyoc/the_applied_ai_universe_adversarial_defenses/blob/main/Adversarial_Defenses_Classical.ipynb)
 [![View with nbviewer](https://img.shields.io/badge/render-nbviewer-orange.svg)](https://nbviewer.org/github/ericyoc/the_applied_ai_universe_adversarial_defenses/blob/main/Adversarial_Defenses_Classical.ipynb)
 
 ### Hybrid and Quantum Adversarial Defenses
-
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ericyoc/the_applied_ai_universe_adversarial_defenses/blob/main/Adversarial_Defenses_Hybrid_Quantum.ipynb)
 [![View with nbviewer](https://img.shields.io/badge/render-nbviewer-orange.svg)](https://nbviewer.org/github/ericyoc/the_applied_ai_universe_adversarial_defenses/blob/main/Adversarial_Defenses_Hybrid_Quantum.ipynb)
 
 ---
-
 
 # Cross-Book Model–Attack–Defense Map
 
@@ -150,169 +157,114 @@ The table below connects the complete three-book progression:
 
 | Module | Book 1 — Model | Book 2 — Attack | Book 3 — Defense | Defense Level |
 |---|---|---|---|---|
-| Symbolic AI | Path-planning system | Obstacle injection | Signed/checksummed occupancy-map integrity validation | 🔵 **ENGINEERING** |
+| Symbolic AI | Path-planning system | Obstacle injection | SHA-256 occupancy-map integrity + restoration | 🔵 **ENGINEERING** |
 | Symbolic AI | Expert system | Knowledge-base poisoning through rule injection | Provenance-verified and signed rule registry | 🔵 **ENGINEERING** |
-| Symbolic AI | Fuzzy-logic controller | Membership-function shift | Input validation, clamping, and calibration-bound enforcement | 🔵 **ENGINEERING** |
-| Classical ML | Supervised Iris classifier | Adversarial evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
-| Classical ML | Breast Cancer feature pipeline | Label-flip data poisoning | Training-data sanitization | 🟢 **GOLD STANDARD** |
+| Symbolic AI | Fuzzy-logic controller | Membership-function shift | Calibration-bound clamping | 🔵 **ENGINEERING** |
+| Classical ML | Breast Cancer feature pipeline | Label-flip data poisoning | Neighbour-consensus data sanitization | 🟢 **GOLD STANDARD** |
+| Classical ML | Supervised Iris classifier | Adversarial evasion | Adversarial training | 🟢 **GOLD STANDARD** |
+| Classical ML | K-Means clustering model | Centroid poisoning | Robust covariance estimator (MCD) | 🟢 **GOLD STANDARD** |
 | Classical ML | Semi-supervised classifier | Pseudo-label poisoning | Neighbour-consensus seed screening | 🟡 **HEURISTIC** |
-| Classical ML | K-Means clustering model | Centroid poisoning | Outlier-resistant clustering / robust covariance estimation | 🟢 **GOLD STANDARD** |
 | Classical ML | Ensemble classifier | Black-box evasion and transfer | Disagreement-based rejection | 🔴 **DEMONSTRABLY WEAK** |
-| Classical ML | Regression model | Adversarial input perturbation | Adversarial training | 🟢 **GOLD STANDARD** |
-| Neural Networks | MLP on MNIST | FGSM/PGD-style evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
-| Neural Networks | CNN on MNIST | FGSM/PGD-style evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
+| Neural Networks | MLP on MNIST (activations) | FGSM/PGD evasion | PGD adversarial training + gradient-masking diagnosis | 🟢 **GOLD STANDARD** |
 | Neural Networks | Perceptron | Decision-boundary perturbation | Maximum-margin retraining | 🟢 **ESTABLISHED** |
-| Neural Networks | LSTM/RNN sine forecaster | Temporal input perturbation | Adversarial training | 🟢 **GOLD STANDARD** |
-| Neural Networks | Self-Organizing Map | Input perturbation and BMU drift | Gaussian data augmentation | 🟢 **ESTABLISHED** |
-| Deep Learning | DNN on CIFAR-10 | FGSM/PGD-style evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
-| Deep Learning | MobileNetV2 transfer model | FGSM/PGD | Adversarial training on the frozen-base classification head | 🟢 **GOLD STANDARD** |
-| Deep Learning | GAN discriminator | Membership inference | Differentially private training / DP-SGD | 🟢 **GOLD STANDARD** |
-| Deep Learning | Attention mechanism | Key perturbation | Randomized smoothing | 🟢 **GOLD STANDARD** |
-| Deep Learning | Dropout neural network | FGSM | Randomized smoothing | 🟢 **GOLD STANDARD** |
-| Reinforcement Learning | Deep RL / Q-Learning agent | Reward poisoning | Reward clipping and median aggregation | 🟢 **ESTABLISHED** |
-| Deep Learning | Capsule Network | FGSM | Batched adversarial training | 🟢 **GOLD STANDARD** |
+| Neural Networks | MLP on MNIST (backprop) | PGD evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
+| Neural Networks | CNN on MNIST / LSTM forecaster | FGSM/PGD; temporal perturbation | PGD adversarial training; adversarial training through time | 🟢 **GOLD STANDARD** |
+| Neural Networks | Self-Organizing Map | BMU displacement | Map coarsening + input smoothing + QE flagging | 🟢 **ESTABLISHED** |
+| Deep Learning | DNN on CIFAR-10 | FGSM/PGD evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
+| Deep Learning | MobileNetV2 transfer model | FGSM/PGD | Adversarial training on the head + backbone provenance | 🟢 **GOLD STANDARD** |
+| Deep Learning | GAN discriminator | Membership inference | DP-SGD | 🟢 **GOLD STANDARD** |
+| Deep Learning | Attention mechanism | Key-matrix perturbation | Key/query normalization + temperature control | 🟢 **ESTABLISHED** |
+| Deep Learning | Dropout neural network | FGSM/PGD | Adversarial training, with a randomized-smoothing certificate | 🟢 **GOLD STANDARD** |
+| Reinforcement Learning | Q-Learning agent | Reward poisoning | Median aggregation + clipping + reward-function provenance | 🟢 **ESTABLISHED** |
+| Deep Learning | Capsule Network | FGSM through dynamic routing | Batched adversarial training | 🟢 **GOLD STANDARD** |
 | Deep Learning | Deep Belief Network | Black-box evasion | Reconstruction-error anomaly detection | 🔴 **DEMONSTRABLY WEAK** |
-| Generative AI | N-Gram language model | Token injection | Out-of-vocabulary filtering | 🟡 **HEURISTIC** |
-| NLP | Pretrained NLU model | Homoglyph substitution | Unicode canonicalization and input normalization | 🟡 **HEURISTIC** |
+| Generative AI | N-Gram language model | OOV token injection | OOV sanitization + perplexity detection | 🟡 **HEURISTIC** |
+| NLP | Multi-head self-attention | Token substitution | Unicode canonicalization + confusables table | 🟡 **HEURISTIC** |
+| NLP | Pretrained NLU model | Homoglyph substitution | Unicode canonicalization | 🟡 **HEURISTIC** |
 | NLP | Retrieval chatbot | Query perturbation | Query normalization | 🟡 **HEURISTIC** |
+| Generative AI | Diffusion model / DDPM | Membership inference | DP-SGD + training-data deduplication | 🟢 **GOLD STANDARD** |
+| PEFT | LoRA adapter | Rare-token backdoor | Adapter provenance + signatures | 🔵 **ENGINEERING** |
 | Alignment | RLHF reward model | Reward hacking through response length | Reward clipping with a length penalty | 🟡 **HEURISTIC** |
-| Generative AI | Diffusion model / DDPM | Membership inference | Differentially private training / DP-SGD | 🟢 **GOLD STANDARD** |
-| PEFT | LoRA adapter | Rare-token backdoor | Fine-Pruning | 🟢 **GOLD STANDARD** |
-| State-Space Models | Mamba / SSM model | Token perturbation | Curriculum-based adversarial training | 🟢 **GOLD STANDARD** |
+| State-Space Models | Mamba / SSM model | Long-range token perturbation | Curriculum adversarial training | 🟢 **GOLD STANDARD** |
 
 ## Hybrid and Quantum Models
 
 | Module | Book 1 — Model | Book 2 — Attack | Book 3 — Defense | Defense Level |
 |---|---|---|---|---|
-| Quantum Optimization | QAOA | Parameter poisoning | SHA-256 parameter-integrity verification and trusted-checkpoint recovery | 🔵 **ENGINEERING** |
-| Quantum Classification | Variational Quantum Classifier | Quantum input-gradient attack | PGD adversarial training | 🟢 **GOLD STANDARD** |
+| Quantum Classification | Variational Quantum Classifier | Quantum FGSM | PGD adversarial training + fidelity-bounded evaluation | 🟢 **GOLD STANDARD** |
 | Hybrid Quantum ML | Hybrid quantum-classical neural network | FGSM | Adversarial training | 🟢 **GOLD STANDARD** |
-| Quantum Chemistry | Variational Quantum Eigensolver | Parameter-noise injection | SHA-256 parameter-integrity verification and trusted-checkpoint recovery | 🔵 **ENGINEERING** |
+| Quantum Encoding | Quantum encoding pipeline | Encoding corruption | Encoding-perturbed training + encoding choice | 🟢 **GOLD STANDARD** |
 | Quantum Kernels | Quantum-Kernel SVM | Kernel-boundary evasion | Distance-based anomaly rejection | 🔴 **DEMONSTRABLY WEAK** |
-| Quantum Generative AI | Quantum GAN | Generator-weight poisoning | SHA-256 parameter-integrity verification and trusted-checkpoint recovery | 🔵 **ENGINEERING** |
+| Quantum Generative AI | Quantum GAN | Generator-weight poisoning | SHA-256 parameter integrity + checkpoint recovery | 🔵 **ENGINEERING** |
+| Quantum Optimization | QAOA | Parameter poisoning | SHA-256 parameter integrity + checkpoint recovery | 🔵 **ENGINEERING** |
+| Quantum Chemistry | Variational Quantum Eigensolver | Parameter-noise injection | SHA-256 parameter integrity + independent energy cross-check | 🔵 **ENGINEERING** |
 
 ---
 
-# Defense Catalog — Classical Notebook
+## Executed Results — Classical
 
-## Module 1 — Symbolic AI
+Every figure below is the output of an executed cell. Nine defenses produced a gain of zero or below; those rows are reported as measured rather than reframed.
 
-| Victim | Attack Defended | Defense | Level |
-|---|---|---|---|
-| Planning | Obstacle injection | Signed/checksummed occupancy-map integrity validation | 🔵 **ENGINEERING** |
-| Expert System | Knowledge-base poisoning through rule injection | Provenance-verified and signed rule registry | 🔵 **ENGINEERING** |
-| Fuzzy Logic | Membership-function shift | Input validation, clamping, and calibration-bound enforcement | 🔵 **ENGINEERING** |
-
-## Module 2 — Classical Machine Learning
-
-| Victim | Attack Defended | Defense | Level |
-|---|---|---|---|
-| Supervised classifier (Iris) | Adversarial evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
-| Feature pipeline (Breast Cancer) | Label-flip data poisoning | Training-data sanitization | 🟢 **GOLD STANDARD** |
-| Semi-supervised classifier | Pseudo-label poisoning | Neighbour-consensus seed screening | 🟡 **HEURISTIC** |
-| Unsupervised K-Means | Centroid poisoning | Outlier-resistant clustering / robust covariance estimation | 🟢 **GOLD STANDARD** |
-| Ensemble classifier | Black-box evasion and transfer | Disagreement-based rejection | 🔴 **DEMONSTRABLY WEAK** |
-| Regression | Adversarial input perturbation | Adversarial training | 🟢 **GOLD STANDARD** |
-
-## Module 3 — Neural Networks
-
-| Victim | Attack Defended | Defense | Level |
-|---|---|---|---|
-| MLP (MNIST) | FGSM/PGD-style evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
-| CNN (MNIST) | FGSM/PGD-style evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
-| Perceptron | Boundary perturbation | Maximum-margin retraining | 🟢 **ESTABLISHED** |
-| LSTM/RNN sine forecaster | Temporal input perturbation | Adversarial training | 🟢 **GOLD STANDARD** |
-| Self-Organizing Map | Input perturbation and BMU drift | Gaussian data augmentation | 🟢 **ESTABLISHED** |
-
-## Module 4 — Deep Learning and Reinforcement Learning
-
-| Victim | Attack Defended | Defense | Level |
-|---|---|---|---|
-| DNN (CIFAR-10) | FGSM/PGD-style evasion | PGD adversarial training | 🟢 **GOLD STANDARD** |
-| MobileNetV2 transfer model | FGSM/PGD | Adversarial training on the frozen-base classification head | 🟢 **GOLD STANDARD** |
-| GAN discriminator | Membership inference | Differentially private training / DP-SGD | 🟢 **GOLD STANDARD** |
-| Attention mechanism | Key perturbation | Randomized smoothing | 🟢 **GOLD STANDARD** |
-| Dropout network | FGSM | Randomized smoothing | 🟢 **GOLD STANDARD** |
-| Deep RL / Q-Learning | Reward poisoning | Reward clipping and median aggregation | 🟢 **ESTABLISHED** |
-| Capsule Network | FGSM | Batched adversarial training | 🟢 **GOLD STANDARD** |
-| Deep Belief Network | Black-box evasion | Reconstruction-error anomaly detection | 🔴 **DEMONSTRABLY WEAK** |
-
-## Modules 5–6 — Generative AI and Modern Architectures
-
-| Victim | Attack Defended | Defense | Level |
-|---|---|---|---|
-| N-Gram language model | Token injection | Out-of-vocabulary filtering | 🟡 **HEURISTIC** |
-| Pretrained NLU | Homoglyph substitution | Unicode canonicalization and input normalization | 🟡 **HEURISTIC** |
-| Retrieval chatbot | Query perturbation | Query normalization | 🟡 **HEURISTIC** |
-| RLHF reward model | Reward hacking through response length | Reward clipping with a length penalty | 🟡 **HEURISTIC** |
-| Diffusion model (DDPM) | Membership inference | Differentially private training / DP-SGD | 🟢 **GOLD STANDARD** |
-| LoRA / PEFT adapter | Rare-token backdoor | Fine-Pruning | 🟢 **GOLD STANDARD** |
-| Mamba / state-space model | Token perturbation | Curriculum-based adversarial training | 🟢 **GOLD STANDARD** |
-
----
-
-# Defense Catalog — Hybrid and Quantum Notebook
-
-| Victim | Attack Defended | Defense | Level | Executed and Adaptive Outcome |
-|---|---|---|---|---|
-| QAOA | Parameter poisoning | SHA-256 parameter-integrity verification and trusted-checkpoint recovery | 🔵 **ENGINEERING** | Corrupted and subtly modified parameters were detected and rejected. The recovered MaxCut value remained approximately **2.771/4.0**, compared with about **2.000** when undefended. |
-| VQC | Quantum input-gradient attack | PGD adversarial training | 🟢 **GOLD STANDARD** | Robust accuracy increased from **0.833 to 0.861**. The adaptive PGD re-attack remained at approximately **0.861**, so the improvement survived the evaluated adaptive check. |
-| Hybrid Quantum-Classical NN | FGSM | Adversarial training | 🟢 **GOLD STANDARD** | Robust accuracy increased from **0.380 to 0.460** against the original attack. A stronger adaptive five-step PGD attack reduced the defended result to **0.420**, leaving a smaller but positive **+0.040** gain over the undefended baseline. |
-| VQE | Parameter-noise injection | SHA-256 parameter-integrity verification and trusted-checkpoint recovery | 🔵 **ENGINEERING** | Corrupted parameters were detected and rejected. The recovered energy remained approximately **−1.414**, compared with about **−0.985** when undefended. |
-| Quantum-Kernel SVM | Kernel-boundary evasion | Distance-based anomaly rejection | 🔴 **DEMONSTRABLY WEAK** | Robust accuracy increased from **0.050 to 0.350** against the original attack, then fell to **0.250** when the adaptive attacker remained inside the rejection threshold. |
-| QGAN | Generator-weight poisoning | SHA-256 parameter-integrity verification and trusted-checkpoint recovery | 🔵 **ENGINEERING** | The defended generator mean was approximately **0.513** and remained approximately **0.510** after adaptive tampering, close to the **0.500** target. The undefended poisoned result was approximately **0.532**. |
-
----
-
-## Executed Classical Results
-
-The classical notebook defends **26 victims**. Representative executed results are listed below.
-
-> **Status.** Six defenses were upgraded to published, citable methods - Gaussian data
-> augmentation, DP-SGD (GAN and diffusion), randomized smoothing, reward clipping with median
-> aggregation, and Fine-Pruning - replacing earlier ad-hoc variants. The notebook has since been
-> re-run end to end; every figure below comes from that run. Eight defenses produced a gain of
-> zero or below, and those rows are reported as measured rather than reframed.
-
-| Victim | Undefended Robust | Defended Robust | Adaptive Finding |
+| Victim | Undefended | Defended | Adaptive finding |
 |---|---:|---:|---|
-| Planning | 0.000 | 1.000 | Integrity restoration recovered the valid plan |
-| Semi-supervised classifier | 0.638 | 0.662 | **Corrected.** The earlier cell rebuilt its screened labels from the clean seed vector, which a defender does not have; the reported 0.983 was an artefact. Screening recovers +0.024, and clustered seed poisoning drives the gain to -0.019 |
-| K-Means | 0.106 | 0.792 | Centroid shift fell from 8.46 to 0.26 |
-| Ensemble classifier | — | — | Adaptive query-based random search reduced robust accuracy to approximately 0.133, illustrating the weakness of rejection-based detection |
-| CNN on MNIST | 0.035 | 0.659 | Large gain against the evaluated attack |
-| Perceptron | — | — | A perturbation recomputed against the defended boundary produced adaptive robustness of approximately 0.750 |
-| LSTM/RNN | — | 0.988 | Increasing the perturbation from 0.05 to 0.15 retained adaptive robustness of approximately 0.986 |
-| Self-Organizing Map | 0.325 | 0.315 | Gaussian data augmentation produced a gain of **-0.01**; the defense did not help this victim |
-| MobileNetV2 transfer model | 0.133 | 0.492 | Multi-step adaptive PGD reduced robustness to approximately 0.002 |
-| Attention mechanism | 0.960 | 0.961 | Randomized smoothing ($\sigma=0.5$, $n=100$) produced a gain of **+0.00** |
-| Deep RL / Q-Learning | 0.140 | 0.820 | Reward clipping with median aggregation over 5 readings recovered the agent (**+0.68**) |
-| Deep Belief Network | — | — | Threshold-constrained adaptive search demonstrates why reconstruction-error rejection is categorized as demonstrably weak |
-| N-Gram language model | — | 0.393 | In-vocabulary contextual injection reduced adaptive robustness to approximately 0.368 |
-| GAN discriminator | 0.500 | 0.498 | DP-SGD ($C=1.0$, $\sigma=1.1$) produced a gain of **-0.00**; membership inference was already at chance |
-| Diffusion model | 0.500 | 0.491 | DP-SGD ($C=1.0$, $\sigma=1.0$) produced a gain of **-0.01**; membership inference was already at chance |
-| LoRA / PEFT | 0.000 | 0.000 | Fine-Pruning at 30% prune **did not remove the backdoor**; the trigger still fired after pruning and clean fine-tuning |
-| Mamba / SSM | — | 0.731 | Adversarial training produced graceful degradation under the evaluated perturbation |
+| Planning | 0.000 | 1.000 | Integrity restoration recovered the valid plan; a hash has no threshold to sit beneath |
+| Expert system | 0.667 | 1.000 | A per-rule check is blind to **deletion**; a canonical whole-set digest closes it |
+| Fuzzy controller | 0.866 | 0.960 | An attacker who stays **inside** the calibrated range keeps most of the damage; the measured gain falls to +0.000 |
+| Feature pipeline | 0.865 | 0.912 | Clustered poisoning makes each record's neighbours agree with it; not measured on this victim |
+| Supervised classifier | 0.756 | 0.800 | Gain holds under PGD; HopSkipJump is unbounded and adversarial training barely helps |
+| K-Means | 0.106 | 0.792 | Centroid shift fell from 8.46 to 0.26; poisoning past the configured contamination is not measured |
+| Semi-supervised | 0.638 | 0.662 | **Corrected.** The earlier cell read the clean seed vector, which a defender does not have; the reported +0.345 was an artefact |
+| Ensemble | 0.067 | 0.300 | Threshold-aware search cuts the gain from +0.233 to **+0.066** — 28% retained |
+| MLP (MNIST) | 0.000 | 0.029 | Real and negligible; the gradient-masking diagnostic confirms no inversion |
+| Perceptron | 0.250 | 0.750 | Margin is geometric, so disclosure confers no advantage; robustness ends at the margin |
+| CNN (MNIST) | 0.048 | 0.658 | +0.610 at a clean cost of 0.025 — roughly 24× the MLP's exchange rate |
+| LSTM forecaster | 0.989 | 0.990 | Measured against **random jitter**, not a gradient attack; says nothing about an adversary |
+| Self-Organizing Map | 0.329 | 0.315 | Gaussian augmentation gives **−0.014**; coarsening and QE flagging are what Book 2 asked for |
+| DNN (CIFAR-10) | 0.001 | 0.010 | A tenfold gain on a model that is still almost entirely vulnerable, and 0.303 clean |
+| MobileNetV2 transfer | 0.130 | 0.496 | Only the head was hardened; gradients still traverse the frozen backbone |
+| GAN discriminator | 0.500 | 0.488 | DP-SGD gain **−0.012**; membership inference was already at chance, so there was no headroom |
+| Attention | 0.959 | 0.961 | Randomized smoothing gives +0.00 — a family-selection error; key/query normalization cuts shift 15× |
+| Dropout network | 0.000 | 0.006 | The ℓ₂ certificate never contained the ℓ∞ threat; the guarantee is inapplicable, not violated |
+| Q-Learning agent | 0.140 | 0.820 | Holds through 40% corruption, collapses to 0.140 at 60% — a cliff, not a slope |
+| Capsule Network | 0.404 | 0.734 | The undefended 0.404 is a single-step number; AutoAttack would settle the architectural claim |
+| Deep Belief Network | 0.907 | 0.907 | a gain of 0.000 against a 0.033 clean cost; a 95th-percentile threshold rejects 5% by construction |
+| N-Gram LM | 0.332 | 0.393 | OOV flagging catches 1.000 of crude injection and **0.000** of in-vocabulary injection |
+| Pretrained NLU | 0.000 | 1.000 | Complete recovery because the attack is **exactly invertible** — three characters, no more |
+| Retrieval chatbot | 0.333 | 1.000 | `normalize` is `perturb`'s exact inverse; the cell prints a reminder rather than an adaptive number |
+| Diffusion model | 0.503 | 0.491 | DP-SGD gain **−0.012**; deduplication cuts modelled extraction risk 0.098 → 0.040 |
+| LoRA adapter | 0.000 | 0.000 | Fine-Pruning at 30% **did not remove the backdoor**; provenance rejects a 10⁻⁶ edit |
+| RLHF reward model | ratio 3.50 | ratio 1.25 | Padding to exactly the cap scores **2.00** — the penalty term never fires |
+| Mamba / SSM | 0.000 | 0.004 | Random corruption reads **0.988** and a gradient attack **0.000** on the same model |
 
 These values are executed run outputs, not universal guarantees. Re-running training can produce different numerical results.
+
+## Executed Results — Hybrid and Quantum
+
+| Victim | Defense | Level | Executed and adaptive outcome |
+|---|---|---|---|
+| VQC | PGD adversarial training | 🟢 **GOLD** | Robust accuracy **0.833 → 0.861**. Adaptive PGD against the defended model returns **0.861** — the gain survives intact, because training and evaluation used the same attack. |
+| Hybrid QNN | Adversarial training | 🟢 **GOLD** | **0.380 → 0.460** under FGSM. Five-step PGD reduces it to **0.420**, so half the measured gain was an artefact of evaluating with the training attack. |
+| Quantum encoding | Encoding-perturbed training | 🟢 **GOLD** | Holds **1.000** through an angle shift of 0.6 rad where plain training sits at 0.933–0.967. Encoding choice reverses the intuition: **angle 0.9035 vs amplitude 0.6964** at a perturbation of 0.80. |
+| Quantum-Kernel SVM | Distance-based anomaly rejection | 🔴 **WEAK** | **0.050 → 0.350**, then **0.250** once the attacker searches inside the rejection threshold. Clean accuracy is 0.700, so a third of ordinary answers are already wrong. |
+| QGAN | SHA-256 parameter integrity | 🔵 **ENG** | Generator mean held at **0.513**, and **0.510** after a subtle nudge, against a 0.500 target. Undefended poisoning drifts to 0.532. |
+| QAOA | SHA-256 parameter integrity | 🔵 **ENG** | MaxCut held at **2.771/4.0** against **2.000** undefended, with an attack-success rate of **0.000** — the only exact zero in the series. A 0.001 nudge to every angle is rejected. |
+| VQE | Parameter integrity + independent cross-check | 🔵 **ENG** | Energy restored to **−1.414** exactly, against **−0.985** poisoned. The undefended error of 429 millihartree is roughly **270× chemical accuracy**. |
+
+A fixed ℓ∞ budget of 0.30 on the rotation angles produces state fidelities from **0.765 to 1.000** — so an ℓₚ figure for a quantum classifier bounds a quantity the circuit does not operate in. Report worst-case fidelity, not the mean, which would have claimed 0.985.
 
 ---
 
 ## Adaptive-Attack Evaluation
 
-Every defense cell contains an adaptive check appropriate to the defended system. Examples include:
+Every defense cell contains an adaptive check appropriate to the defended system. Three patterns cover all of them:
 
-- crafting PGD directly against an adversarially trained classifier;
-- recomputing perturbations against a defended decision boundary;
-- increasing perturbation magnitude beyond the training, augmentation, or smoothing range;
-- fitting a new membership-inference threshold to a defended generative model;
-- constructing a threshold-aware evasion attack against anomaly rejection;
-- increasing the fraction of poisoned reward observations;
-- applying subtle parameter changes that preserve tensor shape while violating stored checksums;
-- replacing an out-of-vocabulary token attack with an in-vocabulary contextual attack; and
-- attacking the defended hybrid quantum-classical model with stronger multi-step PGD.
+**Upgrade the attack within the same family.** A defense trained on single-step FGSM is evaluated with multi-step PGD. The hybrid QNN loses half its gain this way; the PGD-trained VQC in the same notebook loses none.
 
-This distinction is essential: improvement against an attack generated for the undefended model does not by itself establish robustness.
+**Re-fit the attacker's search to the defense's own criterion.** Where a defense computes a statistic and compares it to a threshold, the adaptive attacker treats the threshold as a constraint and searches beneath it. The ensemble detector falls from +0.233 to +0.066; the quantum anomaly detector from 0.350 to 0.250.
+
+**Exceed the defense's stated operating limit.** The Q-Learning agent's median aggregation holds at 0.82 through 40% corruption and drops to 0.14 at 60% — so the adaptive figure equals the undefended baseline.
+
+Where no adaptive attack applies, the notebook says so and explains why. Integrity verification has no threshold to sit beneath and no criterion to satisfy, which is why that family retains 100%. *"No adaptive attack applies, and here is why"* is a valid result; *"we did not run one"* is not.
 
 ---
 
@@ -321,12 +273,23 @@ This distinction is essential: improvement against an attack generated for the u
 The level and the measured outcome should always be read together.
 
 - **Gold Standard + successful adaptive result:** the defense family is well established and the evaluated implementation retained an advantage under the tested adaptive attack.
-- **Gold Standard + failed adaptive result:** the defense family remains well established, but this implementation, training budget, or threat-model coverage was insufficient.
-- **Engineering + successful result:** integrity, provenance, or validation controls correctly prevented unauthorized parameter or state modification.
+- **Gold Standard + failed adaptive result:** the family remains well established, but this implementation, training budget, or threat-model coverage was insufficient.
+- **Engineering + successful result:** integrity, provenance, or validation controls correctly prevented unauthorized parameter or state modification — within a scope that must be stated.
 - **Heuristic + successful original result:** the mitigation may stop a narrow attack but should not be presented as general robustness.
 - **Demonstrably Weak:** the notebook intentionally shows why detection or rejection alone can be bypassed by an adaptive adversary.
 
-No defense level should be interpreted as a formal certification unless the specific experiment actually computes and reports a valid certificate.
+No defense level should be interpreted as a formal certification unless the specific experiment actually computes and reports a valid certificate. One experiment does — and that chapter is also where the limitation of certificates is measured, since the guarantee held on every point where it was issued, in an ℓ₂ ball that did not contain the ℓ∞ threat.
+
+### This evaluation is simpler than the field's standard
+
+| | This repository | AutoAttack / RobustBench |
+|---|---|---|
+| Attacks per evaluation | One or two | Four, ensembled |
+| Attack diversity | Gradient-based, occasionally black-box | Two gradient, one black-box, one targeted |
+| Budget | Per-experiment, stated | Standardized at 8/255 |
+| Reporting | Clean, naive, adaptive | Clean and worst-case robust, paired |
+
+Fewer attacks produce an **optimistic** estimate, not a conservative one, because robustness is a worst case over attacks and this repository takes the worst of a smaller set. **Every robustness figure here should be read as an upper bound**, and none is comparable to a RobustBench leaderboard entry.
 
 ---
 
@@ -343,7 +306,7 @@ Each experiment writes a standardized scorecard containing the applicable fields
 | `L2` | Euclidean perturbation norm |
 | `extra` | Defense-specific measurements and explanatory notes |
 
-For integrity defenses, the primary result is whether corrupted parameters or weights were detected, rejected, and replaced with a trusted checkpoint. Input-space perturbation norms do not apply to those experiments.
+For integrity defenses, the primary result is whether corrupted parameters or weights were detected, rejected, and replaced with a trusted checkpoint. Input-space perturbation norms do not apply, and are recorded as `NaN` rather than zero — the distinction between *not measured* and *measured as nothing* matters when results are aggregated.
 
 Figures and CSV leaderboards are saved throughout execution.
 
@@ -356,16 +319,19 @@ MyDrive/
 ├── AI_Universe_Adversarial_Defenses/
 │   ├── datasets/
 │   ├── models/
-│   ├── def_*.png
-│   └── leaderboard_classical.csv
+│   ├── def_*.png                       # 36 classical figures
+│   └── leaderboard_defenses_classical.csv
 └── AI_Universe_Adversarial_Defenses_Quantum/
-    ├── def_*.png
+    ├── models/                         # 6 sealed circuit parameter files + digests
+    ├── def_*.png                       # 8 quantum figures
     └── quantum_defense_leaderboard.csv
 ```
 
-The notebooks cache downloaded datasets and trained model weights in Google Drive so later sessions can reuse them.
+The notebooks cache downloaded datasets and trained model weights in Google Drive so later sessions can reuse them. Two exceptions: pretrained bases downloaded by `transformers` (DistilBERT, GPT-2) are cached by that library in Colab's local disk rather than in `models/`, so they re-download on a fresh session; and several quantum circuits train in seconds on a simulator, so they retrain each session rather than caching.
 
-Run the setup/engine cell near the top of each notebook once per Colab session. It mounts Drive, creates output directories, installs required packages, and defines shared utilities such as `Scorecard`, `log`, `savefig`, `acc`, and perturbation-statistics helpers.
+For a variational circuit the **parameters are the model** — there is no architecture file to reload them into, only an angle array. The quantum notebook therefore writes each trained circuit's parameters alongside a SHA-256 digest, which is what makes the integrity defense meaningful across sessions rather than only within one.
+
+Run the setup/engine cell near the top of each notebook once per Colab session. It mounts Drive, creates output directories, installs required packages, and defines shared utilities such as `Scorecard`, `report`, `savefig`, `acc`, `cache_dataset`, and perturbation-statistics helpers.
 
 ---
 
@@ -373,13 +339,18 @@ Run the setup/engine cell near the top of each notebook once per Colab session. 
 
 | Area | Stack |
 |---|---|
-| Classical machine learning | scikit-learn |
+| Classical machine learning | scikit-learn (`EllipticEnvelope`, `KNeighborsClassifier`, `LinearSVC`) |
 | Deep learning | TensorFlow / Keras |
-| Generative AI and NLP | Hugging Face Transformers, PEFT, and PyTorch |
-| Adversarial evaluation | Gradient-based, query-based, poisoning, integrity, anomaly-detection, and membership-inference experiments |
-| Hybrid and quantum ML | PennyLane with `default.qubit` and `lightning.qubit` |
+| Generative AI and NLP | Hugging Face Transformers, PEFT, PyTorch |
+| Adversarial evaluation | Adversarial Robustness Toolbox (`FastGradientMethod`, `HopSkipJump`) |
+| Hybrid and quantum ML | PennyLane with `default.qubit` |
 | Integrity verification | Python `hashlib` with SHA-256 |
+| Canonicalization | Python `unicodedata` plus an explicit confusables table |
 | Reproducible storage | Google Colab and Google Drive |
+
+Worth noting: **the defenses are smaller than the attacks.** Seven of them use nothing beyond `hashlib` and `unicodedata`, both standard library. ART is the largest dependency and is used almost entirely to *attack* the defended models, because a defense that has not been re-attacked has not been measured.
+
+**Not used, deliberately.** TensorFlow Privacy and Opacus are the production DP-SGD implementations; this repository implements it from scratch so both halves of the mechanism are visible. The cost is real: without a privacy accountant, the DP-SGD cells can state that the mechanism was applied and cannot state what it guarantees. Production work should use the libraries.
 
 ---
 
@@ -390,8 +361,9 @@ Run the setup/engine cell near the top of each notebook once per Colab session. 
 3. Allow Google Drive access.
 4. Run cells from top to bottom because later modules use shared utilities and cached assets.
 5. Review each original-attack scorecard and its adaptive check together.
-6. Inspect the generated figures and CSV leaderboard in Google Drive.
-7. Treat weak and failed defenses as findings, not as cells to omit.
+6. Run the **Book 2 Commitments** module at the end for the promises that are not any chapter's lead defense.
+7. Inspect the generated figures and CSV leaderboard in Google Drive.
+8. Treat weak and failed defenses as findings, not as cells to omit.
 
 ---
 
@@ -402,15 +374,22 @@ Each reference includes either a DOI link or, where no DOI is assigned, an autho
 | Topic | Reference | DOI or Authoritative URL |
 |---|---|---|
 | Adversarial training | Madry, Makelov, Schmidt, Tsipras, and Vladu, *Towards Deep Learning Models Resistant to Adversarial Attacks*, ICLR 2018 | [OpenReview](https://openreview.net/forum?id=rJzIBfZAb) |
-| Randomized smoothing | Cohen, Rosenfeld, and Kolter, *Certified Adversarial Robustness via Randomized Smoothing*, ICML 2019 | [PMLR publication page](https://proceedings.mlr.press/v97/cohen19c.html) |
-| Data poisoning and adversarial ML | Biggio and Roli, *Wild Patterns: Ten Years After the Rise of Adversarial Machine Learning*, Pattern Recognition, 2018 | [https://doi.org/10.1016/j.patcog.2018.07.023](https://doi.org/10.1016/j.patcog.2018.07.023) |
+| Randomized smoothing | Cohen, Rosenfeld, and Kolter, *Certified Adversarial Robustness via Randomized Smoothing*, ICML 2019 | [PMLR](https://proceedings.mlr.press/v97/cohen19c.html) |
+| Data poisoning and adversarial ML | Biggio and Roli, *Wild Patterns: Ten Years After the Rise of Adversarial Machine Learning*, Pattern Recognition, 2018 | [10.1016/j.patcog.2018.07.023](https://doi.org/10.1016/j.patcog.2018.07.023) |
 | Adaptive defense evaluation | Carlini, Athalye, Papernot, et al., *On Evaluating Adversarial Robustness*, 2019 | [arXiv:1902.06705](https://arxiv.org/abs/1902.06705) |
-| Differential privacy | Abadi, Chu, Goodfellow, et al., *Deep Learning with Differential Privacy*, ACM CCS 2016 | [https://doi.org/10.1145/2976749.2978318](https://doi.org/10.1145/2976749.2978318) |
-| Fine-Pruning | Liu, Dolan-Gavitt, and Garg, *Fine-Pruning: Defending Against Backdooring Attacks on Deep Neural Networks*, RAID 2018 | [https://doi.org/10.1007/978-3-030-00470-5_13](https://doi.org/10.1007/978-3-030-00470-5_13) |
-| Quantum adversarial ML | Lu, Duan, and Deng, *Quantum Adversarial Machine Learning*, Physical Review Research, 2020 | [https://doi.org/10.1103/PhysRevResearch.2.033212](https://doi.org/10.1103/PhysRevResearch.2.033212) |
-| Quantum adversarial training and benchmarking | West, Erfani, Leckie, Sevior, Hollenberg, and Usman, *Benchmarking Adversarially Robust Quantum Machine Learning at Scale*, Physical Review Research, 2023 | [https://doi.org/10.1103/PhysRevResearch.5.023186](https://doi.org/10.1103/PhysRevResearch.5.023186) |
-| Quantum adversarial ML survey | Razavi-Far, Meymani, Mahmoudinia, et al., *Quantum Adversarial Machine Learning: From Classical Adaptations to Quantum-Native Methods*, Artificial Intelligence Review, 2026 | [https://doi.org/10.1007/s10462-026-11578-7](https://doi.org/10.1007/s10462-026-11578-7) |
-| Cryptographic hashing | NIST, *FIPS 180-4: Secure Hash Standard* | [https://doi.org/10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4) |
+| Why detection fails | Carlini and Wagner, *Adversarial Examples Are Not Easily Detected: Bypassing Ten Detection Methods*, AISec 2017 | [arXiv:1705.07263](https://arxiv.org/abs/1705.07263) |
+| Obfuscated gradients | Athalye, Carlini, and Wagner, *Obfuscated Gradients Give a False Sense of Security*, ICML 2018 | [arXiv:1802.00420](https://arxiv.org/abs/1802.00420) |
+| Standardized evaluation | Croce and Hein, *Reliable Evaluation of Adversarial Robustness with an Ensemble of Diverse Parameter-Free Attacks* (AutoAttack), ICML 2020 | [arXiv:2003.01690](https://arxiv.org/abs/2003.01690) |
+| Differential privacy | Abadi, Chu, Goodfellow, et al., *Deep Learning with Differential Privacy*, ACM CCS 2016 | [10.1145/2976749.2978318](https://doi.org/10.1145/2976749.2978318) |
+| Training-data extraction | Carlini, Hayes, Nasr, et al., *Extracting Training Data from Diffusion Models*, USENIX Security 2023 | [arXiv:2301.13188](https://arxiv.org/abs/2301.13188) |
+| Fine-Pruning | Liu, Dolan-Gavitt, and Garg, *Fine-Pruning: Defending Against Backdooring Attacks on Deep Neural Networks*, RAID 2018 | [10.1007/978-3-030-00470-5_13](https://doi.org/10.1007/978-3-030-00470-5_13) |
+| Robust estimation | Rousseeuw and Van Driessen, *A Fast Algorithm for the Minimum Covariance Determinant Estimator*, Technometrics 41(3), 1999 | [10.1080/00401706.1999.10485670](https://doi.org/10.1080/00401706.1999.10485670) |
+| State-space models | Gu and Dao, *Mamba: Linear-Time Sequence Modeling with Selective State Spaces*, 2023 | [arXiv:2312.00752](https://arxiv.org/abs/2312.00752) |
+| Quantum adversarial ML | Lu, Duan, and Deng, *Quantum Adversarial Machine Learning*, Physical Review Research, 2020 | [10.1103/PhysRevResearch.2.033212](https://doi.org/10.1103/PhysRevResearch.2.033212) |
+| Quantum adversarial training | West, Erfani, Leckie, Sevior, Hollenberg, and Usman, *Benchmarking Adversarially Robust Quantum Machine Learning at Scale*, Physical Review Research, 2023 | [10.1103/PhysRevResearch.5.023186](https://doi.org/10.1103/PhysRevResearch.5.023186) |
+| Reward hacking | Amodei, Olah, Steinhardt, Christiano, Schulman, and Mané, *Concrete Problems in AI Safety*, 2016 | [arXiv:1606.06565](https://arxiv.org/abs/1606.06565) |
+| Cryptographic hashing | NIST, *FIPS 180-4: Secure Hash Standard*, 2015 | [10.6028/NIST.FIPS.180-4](https://doi.org/10.6028/NIST.FIPS.180-4) |
+| Confusable characters | Unicode Consortium, *UTS #39: Unicode Security Mechanisms* | [unicode.org/reports/tr39](https://www.unicode.org/reports/tr39/) |
 
 ---
 
